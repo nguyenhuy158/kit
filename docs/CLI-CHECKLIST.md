@@ -78,6 +78,14 @@ Server (routes live under `/api/*`):
 - [ ] The approve page is a root route, not inside the app layout, and uses only
       ui-kit parts.
 
+- [ ] Approval and denial are authenticated, CSRF-protected POST requests.
+- [ ] The approve page names every permission the token grants. Reuse the app's
+      server-side authorization policy when issuing and accepting the token.
+- [ ] Polling consumes an approved code atomically. Concurrent polls can receive
+      at most one token. Expired, denied and consumed codes cannot issue tokens.
+- [ ] Keep the device code out of browser URLs. Return credentials only over
+      HTTPS and mark issuance responses `Cache-Control: no-store`.
+
 CLI:
 
 - [ ] `up` prints the link and the code, then polls. It stops on `expired_token`
