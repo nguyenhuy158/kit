@@ -15,7 +15,7 @@ export type AnalyticsOptions = {
 async function loadPostHogJs(): Promise<PostHogClient> {
   const [posthog] = await Promise.all([
     import("posthog-js"),
-    import("posthog-js/dist/recorder"),
+    import("posthog-js/dist/posthog-recorder"),
   ]);
   return posthog.default;
 }
