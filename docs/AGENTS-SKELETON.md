@@ -192,11 +192,10 @@ Checklist: `docs/RFC-CHECKLIST.md`.
 
 ## Analytics rule
 
-Applies to every app with a UI that uses PostHog. Personal apps use the bws key
-`POSTHOG_PERSONAL_KEY`, passed as the build variable `VITE_POSTHOG_KEY` (and
-`VITE_POSTHOG_HOST` if the project is not on US cloud). Never commit the key.
-No key means no events. No session recording and no user identity. See
-`docs/ECOSYSTEM.md` section 4.6.
+Applies to every app with a UI that uses PostHog. Call `initAnalytics()` from
+`@huyab/analytics` once in the entry file; it gets the key from `ph.huyab.cfd`.
+Apps keep no PostHog key or build variable. No session recording and no user
+identity. See `docs/ECOSYSTEM.md` section 4.6.
 
 ## CLI rule
 

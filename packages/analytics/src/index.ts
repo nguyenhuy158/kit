@@ -1,0 +1,52 @@
+import { DEFAULT_PROXY, KEY_PATH, PROJECT_KEY_PREFIX } from "./contract";
+
+const UI_HOST = "https://us.posthog.com";
+
+type PostHogClient = {
+  init: (key: string, config: Record<string, unknown>) => unknown;
+};
+
+export type AnalyticsOptions = {
+  proxy?: string;
+  fetchKey?: (url: string) => Promise<Response>;
+  loadPostHog?: () => Promise<PostHogClient>;
+};
+
+async function loadPostHogJs(): Promise<PostHogClient> {
+  return (await import("posthog-js")).default;
+}
+
+async function readKey(
+  url: string,
+  fetchKey: (url: string) => Promise<Response>,
+): Promise<string | null> {
+  try {
+    const response = await fetchKey(url);
+    if (!response.ok) return null;
+    const body: unknown = await response.json();
+    const key = (body as { key?: unknown } | null)?.key;
+    return typeof key === "string" && key.startsWith(PROJECT_KEY_PREFIX)
+      ? key
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function initAnalytics({
+  proxy = DEFAULT_PROXY,
+  fetchKey = (url) => fetch(url),
+  loadPostHog = loadPostHogJs,
+}: AnalyticsOptions = {}): Promise<boolean> {
+  const key = await readKey(`${proxy}${KEY_PATH}`, fetchKey);
+  if (!key) return false;
+  const posthog = await loadPostHog();
+  posthog.init(key, {
+    api_host: proxy,
+    ui_host: UI_HOST,
+    person_profiles: "identified_only",
+    capture_pageview: "history_change",
+    disable_session_recording: true,
+  });
+  return true;
+}
