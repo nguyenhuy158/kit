@@ -1,0 +1,125 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { initAnalytics } from "./index";
+import { handleAnalyticsRequest } from "./worker";
+
+const KEY = "phc_test";
+const PROXY = "https://ph.example";
+
+function client() {
+  return { init: vi.fn() };
+}
+
+describe("initAnalytics", () => {
+  it("reads the key from the proxy and sends events through it", async () => {
+    const posthog = client();
+    const fetchKey = vi.fn().mockResolvedValue(Response.json({ key: KEY }));
+
+    const started = await initAnalytics({
+      proxy: PROXY,
+      fetchKey,
+      loadPostHog: async () => posthog,
+    });
+
+    expect(started).toBe(true);
+    expect(fetchKey).toHaveBeenCalledWith(`${PROXY}/key`);
+    expect(posthog.init).toHaveBeenCalledWith(
+      KEY,
+      expect.objectContaining({
+        api_host: PROXY,
+        disable_session_recording: true,
+      }),
+    );
+  });
+
+  it.each([
+    [
+      "a refused key",
+      () => Promise.resolve(new Response(null, { status: 403 })),
+    ],
+    ["a network error", () => Promise.reject(new TypeError("blocked"))],
+    [
+      "a value that is not a project key",
+      () => Promise.resolve(Response.json({ key: "x" })),
+    ],
+  ])("sends nothing after %s", async (_, fetchKey) => {
+    const posthog = client();
+    const loadPostHog = vi.fn(async () => posthog);
+
+    expect(await initAnalytics({ proxy: PROXY, fetchKey, loadPostHog })).toBe(
+      false,
+    );
+    expect(loadPostHog).not.toHaveBeenCalled();
+  });
+});
+
+describe("handleAnalyticsRequest", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function keyRequest(origin?: string) {
+    return new Request("https://ph.huyab.cfd/key", {
+      headers: origin ? { Origin: origin } : {},
+    });
+  }
+
+  it("gives the key to a huyab.cfd page", async () => {
+    const origin = "https://chiakeo.huyab.cfd";
+    const response = await handleAnalyticsRequest(keyRequest(origin), {
+      POSTHOG_KEY: KEY,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    expect(await response.json()).toEqual({ key: KEY });
+  });
+
+  it.each([
+    ["no origin", undefined],
+    ["a local page", "http://localhost:5173"],
+    ["another site", "https://evil-huyab.cfd"],
+    ["plain http", "http://notes.huyab.cfd"],
+  ])("refuses the key for %s", async (_, origin) => {
+    const response = await handleAnalyticsRequest(keyRequest(origin), {
+      POSTHOG_KEY: KEY,
+    });
+
+    expect(response.status).toBe(403);
+  });
+
+  it("refuses the key when the secret is missing", async () => {
+    const response = await handleAnalyticsRequest(
+      keyRequest("https://notes.huyab.cfd"),
+      {},
+    );
+
+    expect(response.status).toBe(403);
+  });
+
+  it("forwards events to the API host and assets to the asset host", async () => {
+    const upstream = vi.fn().mockResolvedValue(new Response("ok"));
+    vi.stubGlobal("fetch", upstream);
+
+    await handleAnalyticsRequest(
+      new Request("https://ph.huyab.cfd/e/?v=1", {
+        method: "POST",
+        body: "{}",
+        headers: { cookie: "huyab_sso=secret" },
+      }),
+      { POSTHOG_KEY: KEY },
+    );
+    await handleAnalyticsRequest(
+      new Request("https://ph.huyab.cfd/static/array.js"),
+      {},
+    );
+
+    const [[eventUrl, eventInit], [assetUrl]] = upstream.mock.calls as [
+      [URL, RequestInit],
+      [URL],
+    ];
+    expect(String(eventUrl)).toBe("https://us.i.posthog.com/e/?v=1");
+    expect(eventInit.method).toBe("POST");
+    expect(new Headers(eventInit.headers).has("cookie")).toBe(false);
+    expect(String(assetUrl)).toBe(
+      "https://us-assets.i.posthog.com/static/array.js",
+    );
+  });
+});

@@ -378,14 +378,17 @@ rule existed.
 
 ### 4.6 Analytics: PostHog
 
-- Personal apps send page views to PostHog with the key stored in bws as
-  `POSTHOG_PERSONAL_KEY`. Do not use `POSTHOG_KEY` or the `TECHCOOP_*` keys for them.
-- The key is a public project key (`phc_...`) but it is not committed. Set it as the build
-  variable `VITE_POSTHOG_KEY` in Cloudflare Workers Builds. Set `VITE_POSTHOG_HOST` only if
-  the project is not on US cloud.
-- No key means no events: init returns early, so dev, tests and CI send nothing.
+- Personal apps call `initAnalytics()` from `@huyab/analytics` once, in the entry file.
+  It reads the project key from `https://ph.huyab.cfd/key` and sends events through
+  `ph.huyab.cfd`, so ad blockers that block `posthog.com` do not drop them.
+- The key lives in one place: the `POSTHOG_KEY` secret of the `ph` Worker, copied from
+  the bws key `POSTHOG_PERSONAL_KEY`. Apps have no PostHog build variable. Do not use
+  `POSTHOG_KEY` from the `pipi` project or the `TECHCOOP_*` keys.
+- The Worker (`handleAnalyticsRequest` from `@huyab/analytics/worker`) gives the key only
+  to `https://` pages on `huyab.cfd` and its subdomains. Dev, tests and CI get `403`,
+  so they send nothing.
 - No session recording and no user name or email.
-- First user: `chia-keo` (`src/adapters/browser/analytics.ts`, called from `src/main.tsx`).
+- First user: `chia-keo` (it still has its own `analytics.ts` until it moves to the package).
 
 ## 5. kit packages: what they replace
 

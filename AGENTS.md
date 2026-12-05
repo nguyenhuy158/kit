@@ -19,6 +19,10 @@ packages/
   cache/                   # @huyab/cache — readThrough(): in-process SWR cache, single-flight, invalidate()
     src/index.ts
     src/cache.test.ts
+  analytics/               # @huyab/analytics
+    src/index.ts           #   initAnalytics(): key from ph.huyab.cfd, posthog-js = optional peer
+    src/worker.ts          #   @huyab/analytics/worker: handleAnalyticsRequest() for the ph Worker
+    src/analytics.test.ts  #   Key fetch, origin check, proxy hosts; fetch stubbed
   e2e/                     # @huyab/e2e — plain ESM JavaScript for Node scripts
     src/server.js          #   startServer (process-group lifecycle), run, freePort
     src/chromium.js        #   findChromium
@@ -39,7 +43,7 @@ copying the best existing implementation. No speculative abstractions.
 
 See the [huyab.cfd ecosystem map](docs/ECOSYSTEM.md) for how all personal repos connect.
 
-- Packages: `@huyab/config`, `@huyab/sso`, `@huyab/e2e`, reusable CI `check.yml`.
+- Packages: `@huyab/config`, `@huyab/sso`, `@huyab/e2e`, `@huyab/analytics`, reusable CI `check.yml`.
 - Talks to: nothing at runtime. Every `*.huyab.cfd` app repo installs these as git
   dependencies pinned to a tag (consumers per package: `docs/ECOSYSTEM.md`).
 - UI components are not here: they live in `ui-kit` (https://uikit.huyab.cfd).

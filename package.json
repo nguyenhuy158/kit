@@ -44,6 +44,19 @@
       "name": "@huyab/cache",
       "path": "packages/cache/src/index.ts",
       "limit": "700 B"
+    },
+    {
+      "name": "@huyab/analytics",
+      "path": "packages/analytics/src/index.ts",
+      "ignore": [
+        "posthog-js"
+      ],
+      "limit": "600 B"
+    },
+    {
+      "name": "@huyab/analytics/worker",
+      "path": "packages/analytics/src/worker.ts",
+      "limit": "800 B"
     }
   ]
 }
