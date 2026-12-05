@@ -387,7 +387,8 @@ rule existed.
 - The Worker (`handleAnalyticsRequest` from `@huyab/analytics/worker`) gives the key only
   to `https://` pages on `huyab.cfd` and its subdomains. Dev, tests and CI get `403`,
   so they send nothing.
-- No session recording and no user name or email.
+- No remote PostHog scripts: ad blockers drop them by file name even through the proxy.
+  The session recorder is bundled; replay masks form inputs. No user name or email.
 - First user: `chia-keo` (it still has its own `analytics.ts` until it moves to the package).
 
 ## 5. kit packages: what they replace

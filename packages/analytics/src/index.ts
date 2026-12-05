@@ -13,7 +13,11 @@ export type AnalyticsOptions = {
 };
 
 async function loadPostHogJs(): Promise<PostHogClient> {
-  return (await import("posthog-js")).default;
+  const [posthog] = await Promise.all([
+    import("posthog-js"),
+    import("posthog-js/dist/recorder"),
+  ]);
+  return posthog.default;
 }
 
 async function readKey(
@@ -46,7 +50,6 @@ export async function initAnalytics({
     ui_host: UI_HOST,
     person_profiles: "identified_only",
     capture_pageview: "history_change",
-    disable_session_recording: true,
     disable_external_dependency_loading: true,
   });
   return true;

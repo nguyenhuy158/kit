@@ -26,7 +26,6 @@ describe("initAnalytics", () => {
       KEY,
       expect.objectContaining({
         api_host: PROXY,
-        disable_session_recording: true,
         disable_external_dependency_loading: true,
       }),
     );
