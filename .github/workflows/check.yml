@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       run-test:
-        description: Run `pnpm test` after `pnpm check`.
+        description: Run `pnpm test` in its own job, in parallel with Check.
         type: boolean
         default: false
       run-build:
@@ -62,13 +62,29 @@ jobs:
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level ${{ inputs.audit-level }}
 
-      - name: Unit tests
-        if: inputs.run-test
-        run: pnpm test
-
       - name: Build
         if: inputs.run-build
         run: pnpm build
+
+  test:
+    name: Unit tests
+    if: inputs.run-test
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Unit tests
+        run: pnpm test
 
   secrets:
     name: Secret scan
