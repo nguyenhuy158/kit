@@ -158,4 +158,26 @@ describe("handleAnalyticsRequest", () => {
       "https://us-assets.i.posthog.com/static/array.js",
     );
   });
+
+  it("points events away from the path ad blockers list", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json({
+          analytics: { endpoint: "/i/v0/e/" },
+          sessionRecording: { endpoint: "/s/" },
+        }),
+      ),
+    );
+
+    const response = await handleAnalyticsRequest(
+      new Request(`https://ph.huyab.cfd/array/${KEY}/config`),
+      {},
+    );
+
+    expect(await response.json()).toEqual({
+      analytics: { endpoint: "/e/" },
+      sessionRecording: { endpoint: "/s/" },
+    });
+  });
 });

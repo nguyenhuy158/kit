@@ -6,6 +6,9 @@ const ASSET_PREFIX = "/static/";
 const ROOT_DOMAIN = "huyab.cfd";
 const KEY_MAX_AGE_SECONDS = 300;
 const FORBIDDEN = 403;
+const REMOTE_CONFIG_PATH = /^\/array\/[^/]+\/config$/;
+const UNLISTED_EVENTS_PATH = "/e/";
+const STALE_BODY_HEADERS = ["content-length", "content-encoding"];
 
 export type AnalyticsEnv = { POSTHOG_KEY?: string };
 
@@ -55,11 +58,27 @@ function forward(request: Request, url: URL): Promise<Response> {
   });
 }
 
+type RemoteConfig = { analytics?: { endpoint?: string } };
+
+async function withUnlistedEventsPath(upstream: Response): Promise<Response> {
+  if (!upstream.ok) return upstream;
+  const config = (await upstream.json()) as RemoteConfig;
+  if (config.analytics?.endpoint) {
+    config.analytics.endpoint = UNLISTED_EVENTS_PATH;
+  }
+  const headers = new Headers(upstream.headers);
+  for (const name of STALE_BODY_HEADERS) headers.delete(name);
+  return Response.json(config, { status: upstream.status, headers });
+}
+
 export function handleAnalyticsRequest(
   request: Request,
   env: AnalyticsEnv,
 ): Response | Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === KEY_PATH) return keyResponse(request, env);
+  if (REMOTE_CONFIG_PATH.test(url.pathname)) {
+    return forward(request, url).then(withUnlistedEventsPath);
+  }
   return forward(request, url);
 }
