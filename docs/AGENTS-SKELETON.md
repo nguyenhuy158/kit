@@ -195,7 +195,8 @@ Checklist: `docs/RFC-CHECKLIST.md`.
 Applies to every app with a UI that uses PostHog. Call `initAnalytics()` from
 `@huyab/analytics` once in the entry file; it gets the key from `ph.huyab.cfd`.
 Apps keep no PostHog key or build variable. Session replay is on (recorder
-bundled, inputs masked); no user identity. See `docs/ECOSYSTEM.md` section 4.6.
+bundled, inputs masked). After sign-in call `identifyUser({ id, name, email })`;
+on sign-out call `resetUser()`. See `docs/ECOSYSTEM.md` section 4.6.
 
 ## CLI rule
 

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { initAnalytics } from "./index";
+import { identifyUser, initAnalytics, resetUser } from "./index";
 import { handleAnalyticsRequest } from "./worker";
 
 const KEY = "phc_test";
 const PROXY = "https://ph.example";
 
 function client() {
-  return { init: vi.fn() };
+  return { init: vi.fn(), identify: vi.fn(), reset: vi.fn() };
 }
 
 describe("initAnalytics", () => {
@@ -49,6 +49,39 @@ describe("initAnalytics", () => {
       false,
     );
     expect(loadPostHog).not.toHaveBeenCalled();
+  });
+});
+
+describe("identifyUser", () => {
+  it("names the signed-in person and forgets them on sign-out", async () => {
+    const posthog = client();
+    await initAnalytics({
+      proxy: PROXY,
+      fetchKey: async () => Response.json({ key: KEY }),
+      loadPostHog: async () => posthog,
+    });
+
+    await identifyUser({ id: "u1", name: "An", email: "an@example.com" });
+    await resetUser();
+
+    expect(posthog.identify).toHaveBeenCalledWith("u1", {
+      name: "An",
+      email: "an@example.com",
+    });
+    expect(posthog.reset).toHaveBeenCalled();
+  });
+
+  it("does nothing when analytics did not start", async () => {
+    const posthog = client();
+    await initAnalytics({
+      proxy: PROXY,
+      fetchKey: async () => new Response(null, { status: 403 }),
+      loadPostHog: async () => posthog,
+    });
+
+    await identifyUser({ id: "u1", name: "An" });
+
+    expect(posthog.identify).not.toHaveBeenCalled();
   });
 });
 

@@ -388,7 +388,9 @@ rule existed.
   to `https://` pages on `huyab.cfd` and its subdomains. Dev, tests and CI get `403`,
   so they send nothing.
 - No remote PostHog scripts: ad blockers drop them by file name even through the proxy.
-  The session recorder is bundled; replay masks form inputs. No user name or email.
+  The session recorder is bundled; replay masks form inputs.
+- Signed-in apps call `identifyUser({ id, name, email })` once the session is known and
+  `resetUser()` on sign-out, so events and replays show who the person is.
 - First user: `chia-keo` (it still has its own `analytics.ts` until it moves to the package).
 
 ## 5. kit packages: what they replace
