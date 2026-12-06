@@ -1,6 +1,6 @@
 {
   "name": "@huyab/analytics",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "PostHog page views for *.huyab.cfd apps: browser init plus the ph.huyab.cfd key and proxy Worker",
   "type": "module",
   "exports": {
