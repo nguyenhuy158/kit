@@ -4,7 +4,17 @@ const UI_HOST = "https://us.posthog.com";
 
 type PostHogClient = {
   init: (key: string, config: Record<string, unknown>) => unknown;
+  identify: (id: string, properties: Record<string, unknown>) => void;
+  reset: () => void;
 };
+
+export type AnalyticsUser = {
+  id: string;
+  name: string;
+  email?: string | null;
+};
+
+let started: Promise<PostHogClient | null> = Promise.resolve(null);
 
 export type AnalyticsOptions = {
   proxy?: string;
@@ -37,13 +47,13 @@ async function readKey(
   }
 }
 
-export async function initAnalytics({
-  proxy = DEFAULT_PROXY,
-  fetchKey = (url) => fetch(url),
-  loadPostHog = loadPostHogJs,
-}: AnalyticsOptions = {}): Promise<boolean> {
+async function start(
+  proxy: string,
+  fetchKey: (url: string) => Promise<Response>,
+  loadPostHog: () => Promise<PostHogClient>,
+): Promise<PostHogClient | null> {
   const key = await readKey(`${proxy}${KEY_PATH}`, fetchKey);
-  if (!key) return false;
+  if (!key) return null;
   const posthog = await loadPostHog();
   posthog.init(key, {
     api_host: proxy,
@@ -52,5 +62,26 @@ export async function initAnalytics({
     capture_pageview: "history_change",
     disable_external_dependency_loading: true,
   });
-  return true;
+  return posthog;
+}
+
+export async function initAnalytics({
+  proxy = DEFAULT_PROXY,
+  fetchKey = (url) => fetch(url),
+  loadPostHog = loadPostHogJs,
+}: AnalyticsOptions = {}): Promise<boolean> {
+  started = start(proxy, fetchKey, loadPostHog);
+  return (await started) !== null;
+}
+
+export async function identifyUser({
+  id,
+  name,
+  email,
+}: AnalyticsUser): Promise<void> {
+  (await started)?.identify(id, { name, email: email ?? undefined });
+}
+
+export async function resetUser(): Promise<void> {
+  (await started)?.reset();
 }
