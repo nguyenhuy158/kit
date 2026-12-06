@@ -27,6 +27,9 @@ describe("initAnalytics", () => {
       expect.objectContaining({
         api_host: PROXY,
         disable_external_dependency_loading: true,
+        session_recording: {
+          blockSelector: expect.stringContaining("html > :not(head, body)"),
+        },
       }),
     );
   });

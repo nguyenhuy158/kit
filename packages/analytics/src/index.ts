@@ -1,6 +1,7 @@
 import { DEFAULT_PROXY, KEY_PATH, PROJECT_KEY_PREFIX } from "./contract";
 
 const UI_HOST = "https://us.posthog.com";
+const EXTENSION_ROOTS = 'html > :not(head, body), body > [id*="ejoy" i]';
 
 type PostHogClient = {
   init: (key: string, config: Record<string, unknown>) => unknown;
@@ -61,6 +62,7 @@ async function start(
     person_profiles: "identified_only",
     capture_pageview: "history_change",
     disable_external_dependency_loading: true,
+    session_recording: { blockSelector: EXTENSION_ROOTS },
   });
   return posthog;
 }
