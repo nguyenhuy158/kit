@@ -386,12 +386,25 @@ rule existed.
   `POSTHOG_KEY` from the `pipi` project or the `TECHCOOP_*` keys.
 - The Worker (`handleAnalyticsRequest` from `@huyab/analytics/worker`) gives the key only
   to `https://` pages on `huyab.cfd` and its subdomains. Dev, tests and CI get `403`,
-  so they send nothing.
-- No remote PostHog scripts: ad blockers drop them by file name even through the proxy.
+  so they send nothing. Neither do Tauri, Expo or other native shells: their origin is
+  not `huyab.cfd`.
+- No scripts from PostHog's own hosts: ad blockers drop them by file name even through
+  the proxy.
   The session recorder is bundled; replay masks form inputs.
 - Signed-in apps call `identifyUser({ id, name, email })` once the session is known and
   `resetUser()` on sign-out, so events and replays show who the person is.
-- First user: `chia-keo` (it still has its own `analytics.ts` until it moves to the package).
+- Pages without a bundler (static HTML, server-rendered HTML) add one tag instead of the
+  package: `<script type="module" src="https://ph.huyab.cfd/a.js"></script>`. The `ph`
+  Worker builds `a.js` from `@huyab/analytics` (posthog-js and the recorder load as
+  chunks from `ph.huyab.cfd/c/`) and exposes `window.huyabAnalytics.identifyUser` and
+  `resetUser`. Load the tag before calling them. No SRI hash: `a.js` changes on each
+  `ph` deploy.
+- An app with a Content-Security-Policy adds `https://ph.huyab.cfd` to `script-src`
+  (`a.js` and its chunks) and `connect-src` (key and events). Without it the browser
+  blocks both and nothing is sent.
+- Users: package (`initAnalytics`) in chia-keo, ai-english, notes, monitor, share,
+  huyabhome; `a.js` tag in games, resume, hooks (webhook-tester), arch, badminton,
+  ui-kit, sso.
 
 ## 5. kit packages: what they replace
 
