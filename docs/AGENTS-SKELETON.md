@@ -199,7 +199,8 @@ bundled, inputs masked). After sign-in call `identifyUser({ id, name, email })`;
 on sign-out call `resetUser()`. Without a bundler, add
 `<script type="module" src="https://ph.huyab.cfd/a.js"></script>` instead and call
 `window.huyabAnalytics.identifyUser` / `resetUser`. With a Content-Security-Policy, add
-`https://ph.huyab.cfd` to `script-src` and `connect-src`. See `docs/ECOSYSTEM.md`
+`https://ph.huyab.cfd` to `script-src` and `connect-src`, and
+`worker-src 'self' blob:`. See `docs/ECOSYSTEM.md`
 section 4.6.
 
 ## CLI rule

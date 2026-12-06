@@ -400,8 +400,9 @@ rule existed.
   `resetUser`. Load the tag before calling them. No SRI hash: `a.js` changes on each
   `ph` deploy.
 - An app with a Content-Security-Policy adds `https://ph.huyab.cfd` to `script-src`
-  (`a.js` and its chunks) and `connect-src` (key and events). Without it the browser
-  blocks both and nothing is sent.
+  (`a.js` and its chunks) and `connect-src` (key and events), and
+  `worker-src 'self' blob:` (the replay encoder worker). Without them the browser
+  blocks the script and events, or stops canvas capture in replays.
 - Users: package (`initAnalytics`) in chia-keo, ai-english, notes, monitor, share,
   huyabhome; `a.js` tag in games, resume, hooks (webhook-tester), arch, badminton,
   ui-kit, sso.
