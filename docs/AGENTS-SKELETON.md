@@ -196,7 +196,8 @@ Applies to every app with a UI that uses PostHog. Call `initAnalytics()` from
 `@huyab/analytics` once in the entry file; it gets the key from `ph.huyab.cfd`.
 Apps keep no PostHog key or build variable. Session replay is on (recorder
 bundled, inputs masked). After sign-in call `identifyUser({ id, name, email })`;
-on sign-out call `resetUser()`. Without a bundler, add
+on sign-out call `resetUser()`. Keep `posthog-js` at the package's peer range and,
+after wiring, check that `/e/` and `/s/` reach `ph.huyab.cfd` (section 4.6). Without a bundler, add
 `<script type="module" src="https://ph.huyab.cfd/a.js"></script>` instead and call
 `window.huyabAnalytics.identifyUser` / `resetUser`. With a Content-Security-Policy, add
 `https://ph.huyab.cfd` to `script-src` and `connect-src`, and

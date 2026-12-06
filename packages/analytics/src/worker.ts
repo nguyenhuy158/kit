@@ -97,7 +97,7 @@ export function handleAnalyticsRequest(
   const url = new URL(request.url);
   countHit(request, url, env);
   if (url.pathname === KEY_PATH) return keyResponse(request, env);
-  if (REMOTE_CONFIG_PATH.test(url.pathname)) {
+  if (request.method === "GET" && REMOTE_CONFIG_PATH.test(url.pathname)) {
     return forward(request, url).then(withUnlistedEventsPath);
   }
   return forward(request, url);

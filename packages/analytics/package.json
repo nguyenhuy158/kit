@@ -1,6 +1,6 @@
 {
   "name": "@huyab/analytics",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "PostHog page views for *.huyab.cfd apps: browser init plus the ph.huyab.cfd key and proxy Worker",
   "type": "module",
   "exports": {
@@ -12,7 +12,7 @@
     "!src/**/*.test.ts"
   ],
   "peerDependencies": {
-    "posthog-js": "^1"
+    "posthog-js": "^1.457.10"
   },
   "peerDependenciesMeta": {
     "posthog-js": {
@@ -20,6 +20,6 @@
     }
   },
   "devDependencies": {
-    "posthog-js": "^1.457.5"
+    "posthog-js": "^1.457.11"
   }
 }

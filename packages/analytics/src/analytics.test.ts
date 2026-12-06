@@ -188,6 +188,19 @@ describe("handleAnalyticsRequest", () => {
     ]);
   });
 
+  it("passes a HEAD request for the config through unchanged", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null)));
+
+    const response = await handleAnalyticsRequest(
+      new Request(`https://ph.huyab.cfd/array/${KEY}/config`, {
+        method: "HEAD",
+      }),
+      {},
+    );
+
+    expect(response.status).toBe(200);
+  });
+
   it("points events away from the path ad blockers list", async () => {
     vi.stubGlobal(
       "fetch",

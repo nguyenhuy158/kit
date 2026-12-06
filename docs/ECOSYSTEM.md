@@ -391,6 +391,13 @@ rule existed.
 - No scripts from PostHog's own hosts: ad blockers drop them by file name even through
   the proxy.
   The session recorder is bundled; replay masks form inputs.
+- Apps on the package keep `posthog-js` at the package's peer range (`^1.457.10`; the `ph`
+  Worker bundles 1.457.11 into `a.js`). chia-keo was left on 1.450.1 while the
+  rest moved on; a pnpm peer warning now flags that. `a.js` pages always get the `ph` version.
+- Check after wiring an app: open it, move the mouse and click, then in DevTools
+  Network filter `ph.huyab.cfd`: `/key`, `/array/<key>/config`, `/e/` and `/s/`
+  must all return 200. Replay sends `/s/` only after the first interaction, so a page
+  left untouched shows no `/s/`; PostHog then marks its events "Replay was not active".
 - Signed-in apps call `identifyUser({ id, name, email })` once the session is known and
   `resetUser()` on sign-out, so events and replays show who the person is.
 - Pages without a bundler (static HTML, server-rendered HTML) add one tag instead of the
