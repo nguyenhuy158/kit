@@ -105,6 +105,7 @@ describe("handleAnalyticsRequest", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(await response.json()).toEqual({ key: KEY });
   });
 
@@ -157,6 +158,34 @@ describe("handleAnalyticsRequest", () => {
     expect(String(assetUrl)).toBe(
       "https://us-assets.i.posthog.com/static/array.js",
     );
+  });
+
+  it("counts page loads and event batches per site", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("ok")));
+    const HITS = { writeDataPoint: vi.fn() };
+    const origin = { Origin: "https://games.huyab.cfd" };
+
+    await handleAnalyticsRequest(
+      new Request("https://ph.huyab.cfd/key", { headers: origin }),
+      { POSTHOG_KEY: KEY, HITS },
+    );
+    await handleAnalyticsRequest(
+      new Request("https://ph.huyab.cfd/e/", {
+        method: "POST",
+        body: "{}",
+        headers: origin,
+      }),
+      { HITS },
+    );
+    await handleAnalyticsRequest(
+      new Request("https://ph.huyab.cfd/s/", { method: "POST", body: "{}" }),
+      { HITS },
+    );
+
+    expect(HITS.writeDataPoint.mock.calls).toEqual([
+      [{ blobs: ["games.huyab.cfd", "page"], indexes: ["games.huyab.cfd"] }],
+      [{ blobs: ["games.huyab.cfd", "events"], indexes: ["games.huyab.cfd"] }],
+    ]);
   });
 
   it("points events away from the path ad blockers list", async () => {

@@ -4,13 +4,32 @@ const API_HOST = "us.i.posthog.com";
 const ASSET_HOST = "us-assets.i.posthog.com";
 const ASSET_PREFIX = "/static/";
 const ROOT_DOMAIN = "huyab.cfd";
-const KEY_MAX_AGE_SECONDS = 300;
 const FORBIDDEN = 403;
 const REMOTE_CONFIG_PATH = /^\/array\/[^/]+\/config$/;
 const UNLISTED_EVENTS_PATH = "/e/";
 const STALE_BODY_HEADERS = ["content-length", "content-encoding"];
 
-export type AnalyticsEnv = { POSTHOG_KEY?: string };
+const COUNTED_PATHS: Record<string, string> = {
+  [KEY_PATH]: "page",
+  [UNLISTED_EVENTS_PATH]: "events",
+};
+const UNKNOWN_SITE = "other";
+
+type HitCounter = {
+  writeDataPoint(point: { blobs: string[]; indexes: string[] }): void;
+};
+
+export type AnalyticsEnv = { POSTHOG_KEY?: string; HITS?: HitCounter };
+
+function countHit(request: Request, url: URL, env: AnalyticsEnv): void {
+  const kind = COUNTED_PATHS[url.pathname];
+  if (!kind || !env.HITS) return;
+  const origin = request.headers.get("Origin");
+  const site = isAllowedOrigin(origin)
+    ? new URL(origin).hostname
+    : UNKNOWN_SITE;
+  env.HITS.writeDataPoint({ blobs: [site, kind], indexes: [site] });
+}
 
 function isAllowedOrigin(origin: string | null): origin is string {
   if (!origin) return false;
@@ -38,7 +57,7 @@ function keyResponse(request: Request, env: AnalyticsEnv): Response {
     {
       headers: {
         "Access-Control-Allow-Origin": origin,
-        "Cache-Control": `private, max-age=${KEY_MAX_AGE_SECONDS}`,
+        "Cache-Control": "no-store",
         Vary: "Origin",
       },
     },
@@ -76,6 +95,7 @@ export function handleAnalyticsRequest(
   env: AnalyticsEnv,
 ): Response | Promise<Response> {
   const url = new URL(request.url);
+  countHit(request, url, env);
   if (url.pathname === KEY_PATH) return keyResponse(request, env);
   if (REMOTE_CONFIG_PATH.test(url.pathname)) {
     return forward(request, url).then(withUnlistedEventsPath);
