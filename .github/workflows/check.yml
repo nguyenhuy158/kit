@@ -19,6 +19,10 @@ on:
         description: Run `pnpm test` in its own job, in parallel with Check.
         type: boolean
         default: false
+      run-lint:
+        description: Run `pnpm run lint` (when the script exists) before `pnpm check`.
+        type: boolean
+        default: true
       run-build:
         description: Run `pnpm build` last, to catch bundle-time errors the typecheck misses.
         type: boolean
@@ -54,6 +58,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Lint
+        if: inputs.run-lint
         run: pnpm run --if-present lint
 
       - name: Check
@@ -115,15 +120,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
       - name: Install Chromium
         run: |
           if [ ! -x node_modules/.bin/playwright-core ]; then exit 0; fi
-          if command -v google-chrome >/dev/null; then
-            echo "Using system $(google-chrome --version)"
-            exit 0
-          fi
           for attempt in 1 2 3; do
-            pnpm exec playwright-core install --with-deps chromium && exit 0
+            pnpm exec playwright-core install --only-shell chromium && exit 0
             echo "Chromium install attempt $attempt failed, retrying"
             sleep 15
           done
