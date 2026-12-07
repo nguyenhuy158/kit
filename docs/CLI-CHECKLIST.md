@@ -39,6 +39,28 @@ why it does not apply.
       only data.
 - [ ] Amounts, dates and ids are validated before the request.
 
+## Agent output (AXI)
+
+Reference: [AXI](https://axi.md/), ten design rules for CLIs that AI agents
+read. They cut tokens and round trips. Apply them to every read command.
+
+- [ ] A list prints 3 or 4 fields per item, not every field.
+- [ ] Long text is cut with a size hint and a `--full` flag shows all of it
+      (for example `120 of 4800 chars. Use --full`).
+- [ ] A list ends with counts (for example `12 open, 3 done`), so the agent does
+      not call again to count.
+- [ ] An empty result says `0 results`, never silent empty output.
+- [ ] No interactive prompt. An unknown flag fails with exit code `1`. A write
+      that was already done is a success, not an error.
+- [ ] Each output ends with one next-step hint (for example
+      `Next: chiakeo show <id>`).
+- [ ] `<app> <command> --help` is short and lists only that command.
+- [ ] Optional: print JSON-like data in a compact format (AXI suggests TOON) or
+      offer `--json`.
+
+Not copied from AXI: "no argument shows live data". The rule above, "No
+argument prints the help and exits with `0`", stays.
+
 ## Sign-in and secrets
 
 - [ ] Sign-in is a device code: `up` prints a link and a code, the user approves on

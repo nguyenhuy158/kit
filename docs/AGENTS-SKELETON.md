@@ -208,7 +208,8 @@ section 4.6.
 
 Applies to every repo that ships a command line. `chia-keo` is the reference:
 `cli/chiakeo.mjs`, `cli/package.json` and `cli/README.md`.
-Checklist and steps to create one: `docs/CLI-CHECKLIST.md`.
+Checklist and steps to create one: `docs/CLI-CHECKLIST.md`. Output for
+agents follows [AXI](https://axi.md/) (checklist section "Agent output").
 
 - Write all CLI text in simple English (CEFR A2): help, prompts, errors and
   success messages. Short sentences, common words. The CLI does not follow the
