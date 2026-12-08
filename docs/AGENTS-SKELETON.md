@@ -249,6 +249,16 @@ Applies to `kit`, `ui-kit` and every app that uses them.
   publish.
 - Local runs are for checking. Confirm a deploy with the live version endpoint
   (for example `/api/version`).
+- Check that prod runs the merged commit. After a merge, wait for Workers Builds,
+  then compare:
+  - Apps with `/api/version`: `curl https://<app>.huyab.cfd/api/version` and
+    compare `commit` with `git rev-parse origin/main`.
+  - Static sites (no version endpoint): `curl -s <url> | grep -c "<new text>"`
+    for a text from the change. `0` means prod is still old.
+  - Still old after a few minutes: in Cloudflare, Workers & Pages, the worker,
+    Settings, Builds. Check the repo and `main` are connected, then read the
+    latest build log. A repo with no `.github/` and no deployments has no CI
+    deploy, so only Workers Builds can ship it.
 
 ## Ignore files rule
 
