@@ -34,6 +34,7 @@ packages/
   ci.yml                   # This repo's CI, calling check.yml
 docs/ECOSYSTEM.md          # Map of all personal repos and how they relate
 docs/AGENTS-SKELETON.md     # Section order every repo's AGENTS.md follows
+docs/UI-UX-CHECKLIST.md     # UI/UX and front-end checklist for pages (UI UX Pro Max, Front-End Checklist)
 ```
 
 Rule for adding code: extract only what already exists in at least two repos,
